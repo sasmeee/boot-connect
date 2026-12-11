@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { DeviceTest } from "@/screens/device-test";
+import { MainScreen } from "@/screens/main";
 import { SetupScreen } from "@/screens/setup";
 
 export default function App() {
@@ -20,5 +20,5 @@ export default function App() {
     setReady(true);
   };
 
-  return ready ? <DeviceTest /> : <SetupScreen onDone={finish} />;
+  return ready ? <MainScreen /> : <SetupScreen onDone={finish} />;
 }
