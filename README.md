@@ -59,6 +59,8 @@ turns it on and gives you on-screen Power and Volume buttons.
 > Windows may say "Windows protected your PC" because the app isn't signed yet.
 > Click **More info → Run anyway**.
 
+> Windows releases will be code signed with free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
 See the [code signing policy](docs/code-signing.md) and [privacy policy](PRIVACY.md).
 
 ## Build from source
