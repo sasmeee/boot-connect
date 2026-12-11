@@ -1,13 +1,26 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-/// Finds adb/fastboot: next to the app, then C:\platform-tools, then PATH.
+/// App data folder: %LOCALAPPDATA%\BootConnect
+pub fn data_dir() -> PathBuf {
+    let base = std::env::var("LOCALAPPDATA")
+        .or_else(|_| std::env::var("HOME"))
+        .unwrap_or(".".into());
+    PathBuf::from(base).join("BootConnect")
+}
+
+/// Finds a tool: app data, next to the app, C:\platform-tools, then PATH.
 pub fn path(name: &str) -> PathBuf {
     let file = if cfg!(windows) {
         format!("{name}.exe")
     } else {
         name.to_string()
     };
+
+    let p = data_dir().join("platform-tools").join(&file);
+    if p.exists() {
+        return p;
+    }
 
     if let Some(dir) = std::env::current_exe()
         .ok()

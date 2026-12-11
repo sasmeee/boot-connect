@@ -1,4 +1,5 @@
 mod device;
+mod setup;
 mod tools;
 
 use serde::Serialize;
@@ -79,6 +80,28 @@ async fn take_screenshot() -> CmdResult {
     .unwrap_or_else(|_| CmdResult::err("Screenshot crashed"))
 }
 
+#[tauri::command]
+async fn check_setup() -> setup::Setup {
+    spawn_blocking(setup::check).await.unwrap_or(setup::Setup {
+        tools: false,
+        driver: false,
+    })
+}
+
+#[tauri::command]
+async fn install_tools() -> Result<(), String> {
+    spawn_blocking(setup::install_tools)
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn install_driver() -> Result<(), String> {
+    spawn_blocking(setup::install_driver)
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -86,7 +109,10 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_status,
             run_tool,
-            take_screenshot
+            take_screenshot,
+            check_setup,
+            install_tools,
+            install_driver
         ])
         .run(tauri::generate_context!())
         .expect("error while running BootConnect");
