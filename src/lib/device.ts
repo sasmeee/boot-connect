@@ -29,6 +29,15 @@ export type LogItem = { id: number; text: string; tone: Tone };
 
 type CmdResult = { ok: boolean; output: string };
 
+/** Turns known phone errors into a short hint. */
+function explain(output: string) {
+  if (output.includes("INJECT_EVENTS")) {
+    return 'Phone blocked the key press. In Developer options, turn on "USB debugging (Security settings)" too.';
+  }
+  // long Java errors: keep only the first line
+  return output.split("\n")[0];
+}
+
 const OFF: Status = { mode: "off", serial: null, model: null, battery: null };
 
 /** Polls the phone every 2s and runs adb/fastboot with a log. */
@@ -70,10 +79,8 @@ export function useDevice() {
       addLog(`$ ${tool} ${args.join(" ")}`, "cmd");
       try {
         const res = await invoke<CmdResult>("run_tool", { tool, args });
-        addLog(
-          res.output || (res.ok ? "OKAY" : "FAILED"),
-          res.ok ? "ok" : "err",
-        );
+        if (res.ok) addLog(res.output || "OKAY", "ok");
+        else addLog(explain(res.output) || "FAILED", "err");
         return res.ok;
       } finally {
         setWorking(false);

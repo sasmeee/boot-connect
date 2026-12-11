@@ -458,7 +458,7 @@ function Activity({ log }: { log: LogItem[] }) {
         {log.map((l) => (
           <div
             key={l.id}
-            className={cn("break-all whitespace-pre-wrap", TONES[l.tone])}
+            className={cn("wrap-break-word whitespace-pre-wrap", TONES[l.tone])}
           >
             {l.text}
           </div>

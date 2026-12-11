@@ -60,7 +60,8 @@ pub fn exec(name: &str, args: &[&str]) -> (bool, String) {
             let mut text = String::from_utf8_lossy(&out.stdout).to_string();
             text.push_str(&String::from_utf8_lossy(&out.stderr));
             let text = text.trim().to_string();
-            let failed = text.contains("FAILED") || text.contains("error:");
+            let failed =
+                text.contains("FAILED") || text.contains("error:") || text.contains("Exception"); // adb shell errors
             (out.status.success() && !failed, text)
         }
         Err(e) => (false, format!("Can't run {name}: {e}")),
