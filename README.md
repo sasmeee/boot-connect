@@ -59,6 +59,8 @@ turns it on and gives you on-screen Power and Volume buttons.
 > Windows may say "Windows protected your PC" because the app isn't signed yet.
 > Click **More info → Run anyway**.
 
+See the [code signing policy](docs/code-signing.md) and [privacy policy](PRIVACY.md).
+
 ## Build from source
 
 Needs [Rust](https://rustup.rs) (MSVC), [Bun](https://bun.sh) and

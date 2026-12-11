@@ -8,6 +8,7 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { AboutButton } from "@/components/about-dialog";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -207,6 +208,7 @@ function Header({ status }: { status: Status }) {
           {pill.label}
         </span>
         <ThemeToggle />
+        <AboutButton />
       </div>
     </header>
   );
