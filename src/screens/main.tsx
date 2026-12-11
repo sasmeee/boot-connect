@@ -189,7 +189,10 @@ function Header({ status }: { status: Status }) {
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-6">
-      <h1 className="text-[15px] font-semibold">BootConnect</h1>
+      <div className="flex items-center gap-2.5">
+        <img src="/logo.svg" alt="" className="size-7" />
+        <h1 className="text-[15px] font-semibold">BootConnect</h1>
+      </div>
       <div className="flex items-center gap-3">
         <span className="text-sm text-muted-foreground">{device}</span>
         <span
