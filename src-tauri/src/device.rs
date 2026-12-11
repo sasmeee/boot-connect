@@ -12,7 +12,7 @@ pub struct Battery {
 
 #[derive(Serialize)]
 pub struct Status {
-    /// off | fastboot | android | recovery | unauthorized
+    /// off | fastboot | android | recovery | unauthorized | nodebug
     pub mode: String,
     pub serial: Option<String>,
     pub model: Option<String>,
@@ -134,7 +134,31 @@ pub fn status() -> Status {
         };
     }
 
+    if phone_plugged_in() {
+        return Status {
+            mode: "nodebug".into(),
+            serial: None,
+            model: None,
+            battery: None,
+        };
+    }
+
     Status::off()
+}
+
+/// A phone shows up in Windows (file transfer) but not in adb: USB debugging is off.
+fn phone_plugged_in() -> bool {
+    if !cfg!(windows) {
+        return false;
+    }
+    // @( ) so .Count works with one device on PowerShell 5.1
+    let script = "@(Get-PnpDevice -PresentOnly -Class WPD -ErrorAction SilentlyContinue | \
+                  Where-Object { $_.FriendlyName -notmatch 'Apple|iPhone|iPad' }).Count";
+    let (_, out) = exec(
+        "powershell",
+        &["-NoProfile", "-NonInteractive", "-Command", script],
+    );
+    out.trim().parse::<u32>().is_ok_and(|n| n > 0)
 }
 
 #[cfg(test)]

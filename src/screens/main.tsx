@@ -30,7 +30,8 @@ export function MainScreen() {
 
   const mode = status.mode;
   const android = mode === "android";
-  const connected = mode !== "off";
+  const connected =
+    mode === "fastboot" || mode === "android" || mode === "recovery";
   const tool = android ? "adb" : "fastboot";
 
   // Autopilot: phone just showed up in fastboot -> start it
@@ -78,9 +79,10 @@ export function MainScreen() {
               <Message
                 icon={<Cable />}
                 title="Connect your phone"
-                text="Hold Volume Down and plug the cable into this PC"
+                text="Phone off? Hold Volume Down and plug in. Phone on? Turn on USB debugging."
               />
             )}
+            {mode === "nodebug" && <DebugGuide />}
             {mode === "unauthorized" && (
               <Message
                 icon={<ShieldAlert />}
@@ -176,12 +178,14 @@ const PILLS: Record<Mode, { label: string; dot: string }> = {
   android: { label: "Android running", dot: "bg-primary" },
   recovery: { label: "Recovery", dot: "bg-muted-foreground" },
   unauthorized: { label: "Needs permission", dot: "bg-amber-500" },
+  nodebug: { label: "USB debugging off", dot: "bg-amber-500" },
 };
 
 function Header({ status }: { status: Status }) {
   const pill = PILLS[status.mode];
   const device =
-    [status.model, status.serial].filter(Boolean).join(" · ") || "No phone";
+    [status.model, status.serial].filter(Boolean).join(" · ") ||
+    (status.mode === "nodebug" ? "Phone plugged in" : "No phone");
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-6">
@@ -224,6 +228,39 @@ function Message({
         <p className="mt-2 text-sm text-muted-foreground">{text}</p>
       </div>
     </>
+  );
+}
+
+const STEPS = [
+  "Open Settings → About phone",
+  "Tap Build number 7 times (it may be under Software info)",
+  "Open Developer options and turn on USB debugging",
+  "Tap Allow on the popup (tick Always allow)",
+];
+
+function DebugGuide() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-5 text-left">
+      <div className="text-center">
+        <h2 className="text-2xl font-semibold">Turn on USB debugging</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Needed for the phone buttons and battery. One time only.
+        </p>
+      </div>
+      <ol className="flex flex-col gap-2.5">
+        {STEPS.map((step, i) => (
+          <li
+            key={step}
+            className="flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-sm"
+          >
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+              {i + 1}
+            </span>
+            {step}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

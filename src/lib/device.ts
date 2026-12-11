@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 
-export type Mode = "off" | "fastboot" | "android" | "recovery" | "unauthorized";
+export type Mode =
+  | "off"
+  | "fastboot"
+  | "android"
+  | "recovery"
+  | "unauthorized"
+  | "nodebug";
 
 export type Battery = {
   level: number | null;
