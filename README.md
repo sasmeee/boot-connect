@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app-icon.svg" width="86" alt="BootConnect logo" />
+  <img src="app-icon.svg" width="96" alt="BootConnect logo" />
 </p>
 
 <h1 align="center">BootConnect</h1>
@@ -18,6 +18,11 @@
   <img src="https://img.shields.io/badge/shadcn-ui-0A0A0B" alt="shadcn/ui">
 </p>
 
+<p align="center">
+  <img src="docs/screens/main-dark.png" width="49%" alt="BootConnect dark theme" />
+  <img src="docs/screens/main-light.png" width="49%" alt="BootConnect light theme" />
+</p>
+
 ---
 
 ## Why
@@ -34,17 +39,25 @@ turns it on and gives you on-screen Power and Volume buttons.
 - **Restart** into Android, recovery or bootloader
 - **Screenshot** saved to `Pictures\BootConnect`
 - **One-time setup**: downloads adb + fastboot and the USB driver for you
+- **Activity log** in terminal style
 - Light, dark and system themes
 
 ## Use it
 
-1. Install BootConnect and open it
+1. [Download](https://github.com/sasmeee/boot-connect/releases/latest) and install BootConnect
 2. Finish the setup screen (tools + USB driver)
 3. Phone **off**: hold **Volume Down** and plug in the cable
 4. Phone **on**: turn on **USB debugging** (the app shows you how)
 
+<p align="center">
+  <img src="docs/screens/setup.png" width="70%" alt="BootConnect setup screen" />
+</p>
+
 > Some phones (like Xiaomi) also need **USB debugging (Security settings)**
 > turned on for the Power and Volume buttons.
+
+> Windows may say "Windows protected your PC" because the app isn't signed yet.
+> Click **More info → Run anyway**.
 
 ## Build from source
 
