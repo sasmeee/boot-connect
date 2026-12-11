@@ -52,11 +52,14 @@ export function SetupScreen({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex h-full flex-col gap-5 p-7">
       <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-semibold">Set up BootConnect</h1>
-          <p className="text-sm text-muted-foreground">
-            One-time setup for this PC
-          </p>
+        <div className="flex items-center gap-3.5">
+          <img src="/logo.svg" alt="" className="size-11" />
+          <div>
+            <h1 className="text-lg font-semibold">Set up BootConnect</h1>
+            <p className="text-sm text-muted-foreground">
+              One-time setup for this PC
+            </p>
+          </div>
         </div>
         {error && (
           <p className="max-w-md text-right text-sm text-destructive">
