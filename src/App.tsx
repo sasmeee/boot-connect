@@ -1,27 +1,48 @@
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Switch } from "@/components/ui/switch";
 
+// Temporary test screen for the Rust commands.
 export default function App() {
+  const [status, setStatus] = useState<unknown>(null);
+  const [output, setOutput] = useState("");
+
+  useEffect(() => {
+    const check = () => invoke("get_status").then(setStatus);
+    check();
+    const timer = setInterval(check, 2000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const run = async (tool: string, args: string[]) => {
+    const res = await invoke<{ ok: boolean; output: string }>("run_tool", {
+      tool,
+      args,
+    });
+    setOutput(`${res.ok ? "OK" : "FAILED"}\n${res.output}`);
+  };
+
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 p-6">
-      <ThemeToggle />
-      <Card className="w-80">
-        <CardHeader>
-          <CardTitle>Theme test</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <Badge>Android running</Badge>
-          <Progress value={78} />
-          <label className="flex items-center justify-between text-sm">
-            Autopilot <Switch defaultChecked />
-          </label>
-          <Button>Start phone</Button>
-        </CardContent>
-      </Card>
+    <div className="flex h-full flex-col gap-4 p-6">
+      <pre className="rounded-lg border p-4 text-xs">
+        {JSON.stringify(status, null, 2)}
+      </pre>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => run("fastboot", ["devices"])}>
+          fastboot devices
+        </Button>
+        <Button onClick={() => run("adb", ["devices"])}>adb devices</Button>
+        <Button onClick={() => run("fastboot", ["reboot"])}>Start phone</Button>
+        <Button
+          variant="outline"
+          onClick={() => run("adb", ["shell", "input", "keyevent", "26"])}
+        >
+          Power key
+        </Button>
+      </div>
+      <pre className="rounded-lg border p-4 text-xs whitespace-pre-wrap">
+        {output}
+      </pre>
     </div>
   );
 }
