@@ -12,6 +12,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # all tags, to find the previous one
 
       - name: Check tag matches app version
         shell: bash
@@ -20,6 +22,18 @@ jobs:
           if [ "v$v" != "$GITHUB_REF_NAME" ]; then
             echo "Tag is $GITHUB_REF_NAME but the app version is $v"
             exit 1
+          fi
+
+      - name: Changelog link
+        id: changelog
+        shell: bash
+        run: |
+          prev=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          base="https://github.com/$GITHUB_REPOSITORY"
+          if [ -n "$prev" ]; then
+            echo "link=$base/compare/$prev...$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "link=$base/commits/$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: oven-sh/setup-bun@v2
@@ -43,5 +57,7 @@ jobs:
             **Install:** download `BootConnect_*_x64-setup.exe` below and run it. (`.msi` is also available for IT deployment.)
 
             > Windows may say "Windows protected your PC" because the app isn't signed yet. Click **More info → Run anyway**.
+
+            **Full Changelog**: ${{ steps.changelog.outputs.link }}
           releaseDraft: true
           prerelease: false
