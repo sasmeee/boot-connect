@@ -24,19 +24,24 @@ export type Status = {
   battery: Battery | null;
 };
 
-export type Tone = "cmd" | "ok" | "err";
-export type LogItem = { id: number; text: string; tone: Tone };
+export type Tone = "cmd" | "ok" | "err" | "info" | "hint";
+export type LogItem = { id: number; time: string; text: string; tone: Tone };
 
 type CmdResult = { ok: boolean; output: string };
 
-/** Turns known phone errors into a short hint. */
-function explain(output: string) {
+/** Turns known phone errors into a short message and an optional hint. */
+function explain(output: string): [string, string?] {
   if (output.includes("INJECT_EVENTS")) {
-    return 'Phone blocked the key press. In Developer options, turn on "USB debugging (Security settings)" too.';
+    return [
+      "phone blocked the key press",
+      "turn on USB debugging (Security settings)",
+    ];
   }
   // long Java errors: keep only the first line
-  return output.split("\n")[0];
+  return [output.split("\n")[0] || "FAILED"];
 }
+
+const clock = () => new Date().toLocaleTimeString("en-GB", { hour12: false });
 
 const OFF: Status = { mode: "off", serial: null, model: null, battery: null };
 
@@ -49,7 +54,9 @@ export function useDevice() {
   const nextId = useRef(0);
 
   const addLog = useCallback((text: string, tone: Tone) => {
-    setLog((l) => [...l, { id: nextId.current++, text, tone }].slice(-50));
+    setLog((l) =>
+      [...l, { id: nextId.current++, time: clock(), text, tone }].slice(-100),
+    );
   }, []);
 
   const refresh = useCallback(async () => {
@@ -76,11 +83,16 @@ export function useDevice() {
   const run = useCallback(
     async (tool: "adb" | "fastboot", args: string[]) => {
       setWorking(true);
-      addLog(`$ ${tool} ${args.join(" ")}`, "cmd");
+      addLog(`${tool} ${args.join(" ")}`, "cmd");
       try {
         const res = await invoke<CmdResult>("run_tool", { tool, args });
-        if (res.ok) addLog(res.output || "OKAY", "ok");
-        else addLog(explain(res.output) || "FAILED", "err");
+        if (res.ok) {
+          addLog(res.output || "OKAY", "ok");
+        } else {
+          const [error, hint] = explain(res.output);
+          addLog(error, "err");
+          if (hint) addLog(hint, "hint");
+        }
         return res.ok;
       } finally {
         setWorking(false);
@@ -92,12 +104,15 @@ export function useDevice() {
 
   const screenshot = useCallback(async () => {
     setWorking(true);
+    addLog("screenshot", "cmd");
     const res = await invoke<CmdResult>("take_screenshot");
     addLog(res.output, res.ok ? "ok" : "err");
     setWorking(false);
   }, [addLog]);
 
-  return { status, busy, log, addLog, run, screenshot };
+  const clearLog = useCallback(() => setLog([]), []);
+
+  return { status, busy, log, addLog, clearLog, run, screenshot };
 }
 
 /** Boolean saved in localStorage. */

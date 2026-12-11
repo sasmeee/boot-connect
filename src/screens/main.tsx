@@ -22,7 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export function MainScreen() {
-  const { status, busy, log, addLog, run, screenshot } = useDevice();
+  const { status, busy, log, addLog, clearLog, run, screenshot } = useDevice();
   const [autopilot, setAutopilot] = useSaved("autopilot", true);
   const [plugOn, setPlugOn] = useSaved("plugOn", false);
   const lastMode = useRef<Mode>("off");
@@ -41,19 +41,19 @@ export function MainScreen() {
     if (mode === prev) return;
 
     if (mode === "fastboot") {
-      addLog("Phone found in fastboot", "ok");
+      addLog("phone found in fastboot", "info");
       if (autopilot && !stayInFastboot.current) run("fastboot", ["reboot"]);
     }
     if (mode === "android") {
       stayInFastboot.current = false;
-      addLog("Android is running", "ok");
+      addLog("android is running", "info");
     }
   }, [mode, autopilot, addLog, run]);
 
   // "Turn on when plugged in" can only change in fastboot
   const togglePlug = async (on: boolean) => {
     if (mode !== "fastboot") {
-      addLog("Put the phone in fastboot to change this", "err");
+      addLog("put the phone in fastboot to change this", "err");
       return;
     }
     if (await run("fastboot", ["oem", "off-mode-charge", on ? "0" : "1"]))
@@ -165,7 +165,7 @@ export function MainScreen() {
             />
           </div>
 
-          <Activity log={log} />
+          <Activity log={log} live={mode !== "off"} onClear={clearLog} />
         </aside>
       </main>
     </div>
@@ -443,29 +443,92 @@ function SwitchRow(props: {
   );
 }
 
-const TONES = { cmd: "text-muted-foreground", ok: "", err: "text-destructive" };
+// Terminal colors: light in light mode, dark in dark mode
+const LINE: Record<LogItem["tone"], { mark: string; color: string }> = {
+  cmd: { mark: "$", color: "text-zinc-900 dark:text-zinc-100" },
+  ok: { mark: "✓", color: "text-green-700 dark:text-green-400" },
+  err: { mark: "✕", color: "text-red-600 dark:text-red-400" },
+  info: { mark: "●", color: "text-blue-600 dark:text-blue-400" },
+  hint: { mark: "→", color: "text-amber-700 dark:text-amber-400" },
+};
 
-function Activity({ log }: { log: LogItem[] }) {
+function Activity(props: {
+  log: LogItem[];
+  live: boolean;
+  onClear: () => void;
+}) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [log]);
+  }, [props.log]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl border bg-card px-4 py-3.5">
-      <h2 className="text-sm font-semibold text-muted-foreground">Activity</h2>
-      <div className="min-h-0 flex-1 overflow-y-auto font-mono text-[11px] leading-relaxed select-text">
-        {log.length === 0 && (
-          <div className="text-muted-foreground">Waiting for phone…</div>
-        )}
-        {log.map((l) => (
-          <div
-            key={l.id}
-            className={cn("wrap-break-word whitespace-pre-wrap", TONES[l.tone])}
+    <div className="terminal flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-card dark:border-zinc-800 dark:bg-[#0b0d12]">
+      <div className="flex items-center justify-between border-b px-4 py-2.5 dark:border-zinc-800/80">
+        <h2 className="text-sm font-semibold">Activity</h2>
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                props.live
+                  ? "bg-green-500 shadow-[0_0_6px_var(--color-green-500)]"
+                  : "bg-zinc-400 dark:bg-zinc-600",
+              )}
+            />
+            {props.live ? "live" : "idle"}
+          </span>
+          <button
+            type="button"
+            onClick={props.onClear}
+            className="rounded-md border px-2 py-0.5 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground dark:border-zinc-700"
           >
-            {l.text}
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto bg-zinc-50 px-4 py-2.5 font-mono text-[11px] leading-relaxed select-text dark:bg-transparent">
+        {props.log.length === 0 && (
+          <div className="text-zinc-400 dark:text-zinc-500">
+            waiting for phone…
           </div>
-        ))}
+        )}
+        {props.log.map((l) => {
+          const line = LINE[l.tone];
+          return (
+            <div
+              key={l.id}
+              className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-2"
+            >
+              <span
+                className={cn(
+                  "text-zinc-400 dark:text-zinc-600",
+                  l.tone === "hint" && "invisible",
+                )}
+              >
+                {l.time}
+              </span>
+              <span
+                className={
+                  l.tone === "cmd"
+                    ? "text-green-600 dark:text-green-500"
+                    : line.color
+                }
+              >
+                {line.mark}
+              </span>
+              <span
+                className={cn(
+                  "wrap-break-word whitespace-pre-wrap",
+                  line.color,
+                )}
+              >
+                {l.text}
+              </span>
+            </div>
+          );
+        })}
         <div ref={end} />
       </div>
     </div>
